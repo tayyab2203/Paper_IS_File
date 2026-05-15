@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>IS Week 9 — True/False Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0d0f;
+  --surface:#141417;
+  --surface2:#1c1c21;
+  --border:#2a2a32;
+  --border2:#3a3a46;
+  --text:#f0eee8;
+  --text2:#9896a0;
+  --text3:#5a5864;
+  --accent:#c8ff57;
+  --accent-dim:#8fb33c;
+  --red:#ff5a5a;
+  --red-dim:#3d1a1a;
+  --green:#57ff9e;
+  --green-dim:#0e3322;
+  --amber:#ffbf40;
+  --amber-dim:#3a2800;
+  --blue:#60b4ff;
+  --purple:#b17aff;
+  --coral:#ff8060;
+  --teal:#40e0c0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh;padding:0}
+.page{max-width:780px;margin:0 auto;padding:2rem 1.25rem 4rem}
+
+/* header */
+.hero{padding:3rem 0 2.5rem;border-bottom:1px solid var(--border);margin-bottom:2rem}
+.hero-tag{font-family:'DM Mono',monospace;font-size:11px;color:var(--accent);letter-spacing:2px;text-transform:uppercase;margin-bottom:1rem}
+.hero h1{font-size:clamp(28px,5vw,48px);font-weight:800;line-height:1.1;color:var(--text);margin-bottom:.75rem}
+.hero h1 span{color:var(--accent)}
+.hero p{font-size:14px;color:var(--text2);line-height:1.6;max-width:520px}
+
+.theory{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.5rem;margin-bottom:2rem}
+.theory h2{font-size:clamp(22px,3vw,30px);margin-bottom:.75rem;color:var(--accent)}
+.theory h3{font-size:16px;color:var(--text);margin:1rem 0 .5rem}
+.theory p,.theory li,.theory td{font-size:14px;color:var(--text2);line-height:1.7}
+.theory ul{margin-left:1.25rem;list-style:disc; margin-bottom:1rem}
+.theory table{width:100%;border-collapse:collapse;margin-bottom:1rem}
+.theory th,.theory td{border:1px solid var(--border);padding:.65rem;text-align:left}
+.theory th{background:var(--surface2);color:var(--text)}
+
+/* stats bar */
+.stats-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:2rem}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.75rem 1rem;text-align:center}
+.stat-val{font-size:24px;font-weight:800;line-height:1}
+.stat-lbl{font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;letter-spacing:1px;margin-top:4px;text-transform:uppercase}
+.stat-val.v-answered{color:var(--text)}
+.stat-val.v-correct{color:var(--accent)}
+.stat-val.v-wrong{color:var(--red)}
+.stat-val.v-pct{color:var(--blue)}
+
+/* progress */
+.prog-wrap{margin-bottom:2rem}
+.prog-label{display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);margin-bottom:8px}
+.prog-bg{height:4px;background:var(--surface2);border-radius:999px;overflow:hidden}
+.prog-fill{height:100%;background:var(--accent);border-radius:999px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+
+/* filters */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:2rem}
+.f-btn{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.5px;padding:6px 14px;border-radius:999px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;transition:all .15s}
+.f-btn:hover{border-color:var(--border);color:var(--text)}
+.f-btn.active{background:var(--accent);color:#0d0d0f;border-color:var(--accent);font-weight:700}
+
+/* topic color map */
+.tag{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;padding:3px 9px;border-radius:999px;font-weight:500;margin-bottom:10px;display:inline-block;text-transform:uppercase}
+.tag-tcp{background:#0a1e38;color:var(--blue)}
+.tag-mal{background:#2d1210;color:var(--coral)}
+.tag-se{background:#1e1030;color:var(--purple)}
+.tag-soc{background:#0a2a22;color:var(--teal)}
+.tag-dos{background:#2d1f00;color:var(--amber)}
+.tag-aud{background:#1a1a20;color:var(--text2)}
+
+/* question card */
+.qcard{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.5rem;margin-bottom:1rem;transition:border-color .2s}
+.qcard:hover{border-color:var(--border2)}
+.qcard.answered{border-color:var(--border)}
+.q-meta{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.q-num{font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:1px}
+.q-text{font-size:15px;color:var(--text);line-height:1.7;margin-bottom:16px;font-weight:400}
+
+/* buttons */
+.btn-row{display:flex;gap:10px}
+.btn-tf{flex:1;padding:11px 16px;border-radius:10px;border:1px solid var(--border2);background:transparent;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;color:var(--text2);transition:all .15s;letter-spacing:.5px}
+.btn-tf:hover:not(:disabled){background:var(--surface2);color:var(--text);border-color:var(--border)}
+.btn-tf:disabled{cursor:default}
+.btn-tf.btn-true{border-left:3px solid var(--border2)}
+.btn-tf.btn-false{border-left:3px solid var(--border2)}
+
+/* answer states */
+.btn-tf.correct{background:var(--green-dim);border-color:var(--green);color:var(--green)}
+.btn-tf.wrong{background:var(--red-dim);border-color:var(--red);color:var(--red);text-decoration:line-through;opacity:.6}
+.btn-tf.missed{background:var(--amber-dim);border-color:var(--amber);color:var(--amber)}
+
+/* feedback */
+.feedback{margin-top:14px;padding:12px 16px;border-radius:10px;font-size:13px;line-height:1.7;display:none;font-family:'Syne',sans-serif}
+.feedback.show{display:block}
+.feedback.fb-correct{background:var(--green-dim);border:1px solid #1a5e38;color:#7de8b0}
+.feedback.fb-wrong{background:var(--red-dim);border:1px solid #5e1a1a;color:#ff9090}
+.feedback strong{font-weight:700}
+
+/* actions */
+.actions{display:flex;gap:10px;margin-top:2rem;flex-wrap:wrap}
+.action-btn{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;padding:10px 20px;border-radius:10px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;transition:all .15s;letter-spacing:.3px}
+.action-btn:hover{background:var(--surface2);color:var(--text)}
+.action-btn.primary{background:var(--accent);color:#0d0d0f;border-color:var(--accent)}
+.action-btn.primary:hover{background:#b8ef48}
+
+/* empty state */
+.empty{text-align:center;padding:4rem 2rem;color:var(--text3);font-size:14px}
+
+/* celebration */
+.celebration{display:none;text-align:center;padding:3rem 2rem;background:var(--surface);border:1px solid var(--border);border-radius:14px;margin-bottom:2rem}
+.celebration.show{display:block}
+.celebration h2{font-size:32px;font-weight:800;color:var(--accent);margin-bottom:.5rem}
+.celebration p{color:var(--text2);font-size:14px}
+
+@media(max-width:500px){
+  .stats-bar{grid-template-columns:repeat(2,1fr)}
+  .btn-row{flex-direction:column}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hero">
+    <div class="hero-tag">BZU — Information Security</div>
+    <h1>Week 9<br><span>True / False</span> Quiz</h1>
+    <p>55 unique questions from every topic. Answers and explanations for each false statement. Progress auto-saves in your browser.</p>
+  </div>
+
+  <div class="theory">
+    <h2>Week 9 — Full Theory: Potential Risks to IS</h2>
+    <h3>1. Attack Types — Introduction</h3>
+    <p>Ek attack tab hota hai jab koi unauthorized individual ya group tumhare system ko access, modify, ya damage karne ki koshish kare. Attacks generally teen goals mein se kisi ek ya zyada ko target karte hain:</p>
+    <ul>
+      <li><strong>Access Attack</strong> — sirf resources tak pohonchna chahte hain (data churaana).</li>
+      <li><strong>Modification & Repudiation Attack</strong> — data ko change karna ya invalid dikhana chahte hain.</li>
+      <li><strong>Denial of Service (DoS) Attack</strong> — Availability ko target karta hai. System itna busy ho jaata hai fake requests se ke real users access nahi kar paate.</li>
+    </ul>
+
+    <h3>2. Common Attack Types (Overview)</h3>
+    <table>
+      <tr><th>Attack</th><th>Kya karta hai</th></tr>
+      <tr><td>Back Door</td><td>Hidden entry point system mein</td></tr>
+      <tr><td>Snooping</td><td>Data transmissions ko silently monitor karna</td></tr>
+      <tr><td>Man-in-the-Middle</td><td>Dono parties ke beech secretly baith jaata hai</td></tr>
+      <tr><td>Replay</td><td>Captured valid data ko dobara bhej deta hai</td></tr>
+      <tr><td>Password Guessing</td><td>Brute force se password tod&apos;na</td></tr>
+      <tr><td>Privilege Escalation</td><td>Normal user se admin level access lena</td></tr>
+    </table>
+
+    <h3>3. Access Attacks — Interception ke Methods</h3>
+    <p>Access attacks mein attacker pehle information dhundhta hai. Do tarike hain:</p>
+    <ul>
+      <li><strong>Social Engineering / Dumpster Diving</strong> — Information physically ya psychologically collect karna.</li>
+      <li><strong>Interception</strong> — data in transit pakadna.</li>
+    </ul>
+    <ul>
+      <li><strong>Sniffing</strong> — non-intrusive, passive listener lagaana. Mostly undetectable hota hai. Example: ICMP packets se traffic redirect karna apne system through.</li>
+      <li><strong>Eavesdropping</strong> — network par data theft jab transmit ho raha ho. WiFi, Bluetooth, LAN sab vulnerable hain.</li>
+      <li><strong>Snooping</strong> — unauthorized access to someone&apos;s data. Passwords, financial details, private data sab expose ho sakta hai.</li>
+      <li><strong>Spoofing</strong> — cybercriminal khud ko genuine entity dikhata hai. Example: ARP Spoofing mein attacker apna MAC address kisi aur ki IP se link kar deta hai.</li>
+    </ul>
+
+    <h3>4. TCP/IP Security Concerns</h3>
+    <p>TCP/IP ka sabse bada masla yeh hai ke yeh security ke liye design hi nahi hua tha — sirf network communication problems solve karne ke liye bana tha. TCP/IP Stack attacks mostly host-to-host ya internet layer par hote hain.</p>
+    <ul>
+      <li><strong>SYN Flood</strong> — attacker sirf SYN bhejta rehta hai, ACK kabhi nahi bhejta. Server ki TCP queue bhar jaati hai, legitimate users ke liye connection nahi bachti.</li>
+      <li><strong>DDoS</strong> — bahut saari machines se ek saath attack. Example: Blaster worm ne 2003 mein windowsupdate.com par attack kiya.</li>
+      <li><strong>Ping of Death</strong> — oversized ICMP packets se system crash.</li>
+      <li><strong>TCP Hijacking</strong> — existing TCP session hijack karna.</li>
+      <li><strong>UDP Flooding</strong> — UDP packets se bandwidth consume karna.</li>
+      <li><strong>Smurf Attack</strong> — ICMP echo requests broadcast address par bhejta hai, saari machines victim ko reply kar deti hain.</li>
+      <li><strong>ICMP Tunnelling</strong> — ICMP packets ke andar data hide karna.</li>
+      <li><strong>ARP Spoofing</strong> — fake ARP replies se traffic divert karna attacker ke through.</li>
+      <li><strong>DHCP Snooping</strong> — unauthorized DHCP server se protect karta hai (yeh actually defense hai, attack nahi).</li>
+    </ul>
+
+    <h3>5. Software Exploitation</h3>
+    <p><strong>Vulnerability</strong> — software development mein accidental error jo security hole chhod deta hai. <strong>Exploit</strong> — tool/code jo vulnerability use karke system control kare.</p>
+    <ul>
+      <li><strong>Database Exploitation (SQL Injection)</strong> — Login form mein input validation missing ho to attacker SQL query inject kar deta hai. Example: <code>SELECT * FROM users WHERE username='admin' AND password='' OR '1'='1';</code> Yeh hamesha true return karta hai — authentication bypass. Prevention: parameterized queries, WAF.</li>
+      <li><strong>Application Exploitation (Buffer Overflow)</strong> — Application 32 bytes ke liye space allocate kare, attacker 200 bytes bheje — extra data memory mein overwrite ho jaata hai aur attacker code execute kar sakta hai. Prevention: bounds checking, secure coding.</li>
+      <li><strong>Email Exploitation (Phishing)</strong> — Fake email bhejta hai jo legitimate lagti hai — bank, IT department, etc. Link click karo to fake website par credentials steal. Ya attachment mein Trojan/keylogger hota hai. Prevention: user training, MFA, spam filtering.</li>
+    </ul>
+
+    <h3>6. Malicious Software (Malware)</h3>
+    <p><strong>Virus</strong> — executable code jo khud ko kisi host file se attach karke phelata hai. Types:</p>
+    <table>
+      <tr><th>Type</th><th>Kaise kaam karta hai</th></tr>
+      <tr><td>Boot Sector Virus</td><td>MBR infect karta hai, infected disks se phelata hai.</td></tr>
+      <tr><td>Program Virus</td><td>.exe/.com files open hone par activate hota hai.</td></tr>
+      <tr><td>Multipartite</td><td>Boot + Program dono infect karta hai.</td></tr>
+      <tr><td>Stealth</td><td>File size ya memory mein chhup jaata hai antivirus se bachne ke liye.</td></tr>
+      <tr><td>Polymorphic</td><td>Algorithm same rehta hai, sirf signature change hoti hai.</td></tr>
+      <tr><td>Metamorphic</td><td>Har infection ke baad poora code rewrite kar leta hai.</td></tr>
+      <tr><td>Macro</td><td>MS Word/Excel documents mein embed hota hai.</td></tr>
+    </table>
+    <p><strong>Trojan Horse</strong> — helpful program lagta hai lekin secretly unauthorized access deta hai. Self-replicating NAHI hota. Hacker interaction chahiye hota hai. Uses: Botnet, data theft, keylogging, file manipulation.</p>
+    <p><strong>Trap Door (Backdoor)</strong> — programmer debugging ke waqt code mein daalta hai, baad mein bhuul jaata hai ya intentionally rakh deta hai. Remove karna almost impossible — sirf reformat karo.</p>
+    <p><strong>Logic Bomb</strong> — specific condition trigger hone par activate hota hai (date, event, etc.). Example: employee fired kiya, usne code daala jo salary database delete kare teri birthday par. Agar time-based ho to &quot;Time Bomb&quot; kehte hain.</p>
+    <p><strong>Worm</strong> — self-contained, self-replicating. Kisi host file ki zaroorat nahi. Network security holes se spread karta hai. Virus se zyada tez phelata hai. SQL Slammer ne 75,000 victims ko 10 minutes mein infect kiya.</p>
+    <p><strong>Rootkit</strong> — stealth mechanism use karta hai system par undetectable presence maintain karne ke liye. Kernel level par kaam karta hai — processes, files, network traffic sab chhupa sakta hai.</p>
+    <p><strong>Worm Attack Costs</strong> — Morris Worm 1988: 6,000 machines, $10 million; Code Red 2001: 500,000+ servers, $2.6 billion; Love Bug: $8.75 billion.</p>
+
+    <h3>7. Social Engineering</h3>
+    <p>Yeh &quot;Wetware&quot; problem hai — technology nahi, insaan exploit hota hai. Attacker kisi bhi believable persona adopt kar sakta hai — electrician, helpdesk technician, network admin, fire extinguisher technician. Zyada tar log helpful hote hain aur suspicious nahi hote — yahi weakness exploit hoti hai.</p>
+    <p><strong>Phishing</strong> — email ke zariye social engineering. Fake sender address, malicious link jo exactly asal website jaisi lagti hai, ya attachment mein Trojan/keylogger.</p>
+    <ul>
+      <li>Sensitive info phone/email par share na karna policy</li>
+      <li>Visitor badges mandatory</li>
+      <li>Tailgating locked doors par ban</li>
+      <li>User awareness training</li>
+    </ul>
+
+    <h3>8. Auditing, Logging & System Scanning</h3>
+    <p>Security ka ek important lekin ignore kiya jaane wala hissa. Logging — system events ko record karta hai. Application log, System log, Security log (manually configure karna padta hai). Baseline banao — normal activity compare karo abnormal se.</p>
+    <p>Auditing — two steps:</p>
+    <ul>
+      <li>Auditing turn on karo</li>
+      <li>Specify karo kaunse resources audit honge</li>
+    </ul>
+    <p>Kya audit karo:</p>
+    <ul>
+      <li>Success aur failure events (system events)</li>
+      <li>Policy changes</li>
+      <li>Account management events</li>
+      <li>Logon events</li>
+      <li>Account logon events (domain controllers par)</li>
+    </ul>
+    <p>Important: Log files khud bhi attack target hoti hain — access attack mein attacker inhe delete/modify/scramble kar sakta hai taake admin ko pata na chale.</p>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-val v-answered" id="s-total">0</div><div class="stat-lbl">Answered</div></div>
+    <div class="stat"><div class="stat-val v-correct" id="s-correct">0</div><div class="stat-lbl">Correct</div></div>
+    <div class="stat"><div class="stat-val v-wrong" id="s-wrong">0</div><div class="stat-lbl">Wrong</div></div>
+    <div class="stat"><div class="stat-val v-pct" id="s-pct">0%</div><div class="stat-lbl">Score</div></div>
+  </div>
+
+  <div class="prog-wrap">
+    <div class="prog-label"><span id="prog-label">0 / 55 completed</span><span id="prog-pct">0%</span></div>
+    <div class="prog-bg"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+  </div>
+
+  <div id="celebration" class="celebration">
+    <h2 id="cel-score">—</h2>
+    <p id="cel-msg">—</p>
+  </div>
+
+  <div class="filters">
+    <button class="f-btn active" onclick="filterTopic('all',this)">All (55)</button>
+    <button class="f-btn" onclick="filterTopic('tcp',this)">TCP/IP (11)</button>
+    <button class="f-btn" onclick="filterTopic('mal',this)">Malware (14)</button>
+    <button class="f-btn" onclick="filterTopic('se',this)">Software Exploit (7)</button>
+    <button class="f-btn" onclick="filterTopic('soc',this)">Social Eng. (6)</button>
+    <button class="f-btn" onclick="filterTopic('dos',this)">DoS (5)</button>
+    <button class="f-btn" onclick="filterTopic('aud',this)">Auditing (7)</button>
+    <button class="f-btn" onclick="filterTopic('unanswered',this)">Unanswered</button>
+    <button class="f-btn" onclick="filterTopic('wrong',this)">Wrong Only</button>
+  </div>
+
+  <div id="quiz-container"></div>
+
+  <div class="actions">
+    <button class="action-btn primary" onclick="resetAll()">↺ Reset All Answers</button>
+    <button class="action-btn" onclick="filterTopic('wrong', document.querySelector(\'.f-btn:last-of-type\'))">Review Wrong Answers</button>
+  </div>
+
+</div>
+
+<script>
+const STORAGE_KEY = 'is_week9_quiz_state';
+
+const ALL_Q = [
+  {id:0,topic:'tcp',text:'TCP/IP was originally designed with strong security features to prevent unauthorized access.',ans:false,reason:'TCP/IP was designed to solve network communication problems, not for security. Security was never part of its original design goals.'},
+  {id:1,topic:'tcp',text:'In a TCP SYN Flood attack, the attacker sends the SYN packet but never completes the three-way handshake with an ACK.',ans:true,reason:''},
+  {id:2,topic:'tcp',text:'TCP Hijacking allows an attacker to take over an existing TCP session between two parties.',ans:true,reason:''},
+  {id:3,topic:'tcp',text:'A Smurf attack is a type of DoS attack that floods a victim using ICMP echo requests sent to a broadcast address.',ans:true,reason:''},
+  {id:4,topic:'tcp',text:'Routers and firewalls can fully eliminate all TCP/IP attack opportunities, both internal and external.',ans:false,reason:'They can LIMIT external attack opportunities but cannot fully eliminate them. Internal attacks remain especially difficult to prevent with routers/firewalls alone.'},
+  {id:5,topic:'tcp',text:'Sending ICMP packets to redirect traffic through an attacker\'s system is an example of sniffing.',ans:true,reason:''},
+  {id:6,topic:'tcp',text:'UDP flooding is a type of attack targeting the TCP/IP stack at the transport layer.',ans:true,reason:''},
+  {id:7,topic:'tcp',text:'ARP Spoofing works by sending fake ARP replies that map the attacker\'s MAC address to a legitimate IP address.',ans:true,reason:''},
+  {id:8,topic:'tcp',text:'In a normal TCP handshake, the correct sequence is: SYN → ACK → SYN/ACK.',ans:false,reason:'The correct sequence is SYN → SYN/ACK → ACK. The server replies with SYN/ACK first, then the client sends the final ACK.'},
+  {id:9,topic:'tcp',text:'DHCP Snooping is a defense mechanism that blocks responses from unauthorized DHCP servers.',ans:true,reason:''},
+  {id:10,topic:'tcp',text:'Sniffing is usually intrusive and easily detectable on the network.',ans:false,reason:'Sniffing is specifically NON-INTRUSIVE and often UNDETECTABLE, such as by reading broadcast data or attaching a passive listener to a communication channel.'},
+  {id:11,topic:'dos',text:'A DDoS attack uses a single machine to flood a victim with illegitimate requests.',ans:false,reason:'A DDoS (Distributed Denial of Service) attack uses a LARGE NUMBER of attacking machines — not just one.'},
+  {id:12,topic:'dos',text:'A DoS attack targets the Availability aspect of information security.',ans:true,reason:''},
+  {id:13,topic:'dos',text:'The Blaster worm was programmed to launch a SYN Flood DDoS attack against windowsupdate.com on August 15, 2003.',ans:true,reason:''},
+  {id:14,topic:'dos',text:'A Ping of Death is a type of access attack used to steal user credentials.',ans:false,reason:'Ping of Death is a Denial of Service (DoS) attack, not an access attack. It aims to crash or freeze a system by sending malformed/oversized ICMP packets.'},
+  {id:15,topic:'dos',text:'The SQL Slammer worm infected 75,000 victims within 10 minutes, demonstrating how rapidly worms spread compared to viruses.',ans:true,reason:''},
+  {id:16,topic:'mal',text:'A Trojan horse is self-replicating and spreads automatically across networks, similar to a worm.',ans:false,reason:'Trojan horses are NOT self-replicating. Unlike worms, they require user interaction and hacker involvement to fulfill their purpose.'},
+  {id:17,topic:'mal',text:'A Logic Bomb is triggered when specific conditions are met, such as a date or a user being fired.',ans:true,reason:''},
+  {id:18,topic:'mal',text:'A rootkit uses stealth mechanisms to maintain a persistent, undetectable presence on a machine.',ans:true,reason:''},
+  {id:19,topic:'mal',text:'A Polymorphic virus completely rewrites its entire code structure after each infection.',ans:false,reason:'A Polymorphic virus mutates using a polymorphic engine while KEEPING THE ORIGINAL ALGORITHM INTACT. It is a Metamorphic virus that fully rewrites itself after each infection.'},
+  {id:20,topic:'mal',text:'Boot Sector Viruses infect the MBR of hard drives and can spread through infected disks and pirated software.',ans:true,reason:''},
+  {id:21,topic:'mal',text:'A Stealth Virus conceals itself by altering its file size or hiding in memory to avoid antivirus detection.',ans:true,reason:''},
+  {id:22,topic:'mal',text:'Email viruses spread manually since users must physically copy them to other machines.',ans:false,reason:'Email viruses spread AUTOMATICALLY by forwarding themselves to thousands of people using email messages — no manual copying required.'},
+  {id:23,topic:'mal',text:'The Morris worm (1988) infected approximately 10% of all computers connected to the Internet at the time.',ans:true,reason:''},
+  {id:24,topic:'mal',text:'Antivirus software detects threats by scanning files and memory for patterns that indicate infection.',ans:true,reason:''},
+  {id:25,topic:'mal',text:'A Worm must attach itself to an existing executable program in order to replicate and spread across a network.',ans:false,reason:'A Worm is self-contained and does NOT need to attach to another program. A virus does that. Worms are standalone and self-replicating.'},
+  {id:26,topic:'mal',text:'Trojan horses can be used by hackers to make a victim machine part of a Botnet for launching DDoS attacks.',ans:true,reason:''},
+  {id:27,topic:'mal',text:'A Macro Virus is typically found embedded in Microsoft Word and Excel documents.',ans:true,reason:''},
+  {id:28,topic:'mal',text:'Trap doors (backdoors) planted by programmers are always easy to remove using antivirus software.',ans:false,reason:'Trap doors can be almost impossible to remove reliably. Often, reformatting the entire system is the only sure way to remove them.'},
+  {id:29,topic:'mal',text:'System slowdowns, spontaneous reboots, and disappearing files are all possible symptoms of a virus infection.',ans:true,reason:''},
+  {id:30,topic:'mal',text:'The Code Red worm, a descendant of the Morris worm, infected more than 500,000 servers in July 2001.',ans:true,reason:''},
+  {id:31,topic:'mal',text:'A Multipartite Virus is a hybrid that infects both program files and the boot record.',ans:true,reason:''},
+  {id:32,topic:'se',text:'A software vulnerability is an intentional hole deliberately placed by developers to allow future access.',ans:false,reason:'Vulnerabilities are ACCIDENTAL errors in the software development process that leave unintentional security holes — not intentionally placed by developers.'},
+  {id:33,topic:'se',text:'SQL Injection exploits missing input validation to manipulate database queries.',ans:true,reason:''},
+  {id:34,topic:'se',text:'A Buffer Overflow attack occurs when more data is sent to a buffer than it was designed to hold.',ans:true,reason:''},
+  {id:35,topic:'se',text:'Parameterized queries and Web Application Firewalls (WAF) are effective countermeasures against SQL Injection.',ans:true,reason:''},
+  {id:36,topic:'se',text:'In a Phishing attack, the attacker always calls the victim directly on the phone to steal credentials.',ans:false,reason:'Phishing typically uses EMAIL — not phone calls. The attacker sends a fake email with a malicious link or attachment to steal credentials without physical contact.'},
+  {id:37,topic:'se',text:'A Replay attack involves the malicious retransmission of previously captured valid data.',ans:true,reason:''},
+  {id:38,topic:'se',text:'Privilege Escalation is an attack technique used to gain higher access permissions than originally granted.',ans:true,reason:''},
+  {id:39,topic:'soc',text:'Social Engineering attacks primarily exploit technical vulnerabilities in software and hardware.',ans:false,reason:'Social Engineering exploits HUMAN vulnerabilities — the tendency of people to trust and want to help others. It targets the "wetware" (people), not software or hardware.'},
+  {id:40,topic:'soc',text:'A hacker posing as an electrician to gain access to a wiring closet is an example of a social engineering attack.',ans:true,reason:''},
+  {id:41,topic:'soc',text:'Having two firewalls, an IPS, and antivirus software completely eliminates the risk of social engineering attacks.',ans:false,reason:'Social engineering targets people, not systems. No amount of technical security (firewalls, IPS, antivirus) prevents a hacker from tricking an employee into giving access.'},
+  {id:42,topic:'soc',text:'A social engineering prevention policy should prohibit divulging sensitive information over phone or email, and require visitors to wear badges.',ans:true,reason:''},
+  {id:43,topic:'soc',text:'In a phishing attack, the malicious attachment could install a Trojan horse or keylogger on the victim\'s machine.',ans:true,reason:''},
+  {id:44,topic:'soc',text:'Dumpster Diving is a technique used in access attacks to find sensitive information.',ans:true,reason:''},
+  {id:45,topic:'aud',text:'Security log files are only useful if they are periodically reviewed for unusual events.',ans:true,reason:''},
+  {id:46,topic:'aud',text:'Log files are never targeted by attackers because they contain no useful information.',ans:false,reason:'Log files ARE targeted by attackers because they contain useful information AND record details of attacks. Attackers may delete, modify, or scramble logs to hide their activity.'},
+  {id:47,topic:'aud',text:'Auditing is a two-step process: turning on auditing, then specifying the resources to be audited.',ans:true,reason:''},
+  {id:48,topic:'aud',text:'You should audit both success and failure events in the system event category.',ans:true,reason:''},
+  {id:49,topic:'aud',text:'In an access attack, log files may be deleted or modified to prevent system admins from detecting what happened.',ans:true,reason:''},
+  {id:50,topic:'aud',text:'A baseline of normal system activity in logs has no value in identifying abnormal behavior.',ans:false,reason:'A baseline is VERY critical. It allows administrators to compare regular activity with abnormal activity to detect intrusions or anomalies.'},
+  {id:51,topic:'aud',text:'A Modification attack involves unauthorized deletion, insertion, or alteration of information.',ans:true,reason:''},
+  {id:52,topic:'aud',text:'A Repudiation attack makes data appear invalid or misleading.',ans:true,reason:''},
+  {id:53,topic:'tcp',text:'Eavesdropping attacks can exploit Bluetooth interception and 802.11 wireless sniffing techniques.',ans:true,reason:''},
+  {id:54,topic:'mal',text:'File-infector viruses commonly increase the size of files they infect, and some affect date/time stamps.',ans:true,reason:''},
+];
+
+const TOPIC_META = {
+  tcp:{label:'TCP/IP',cls:'tag-tcp'},
+  mal:{label:'Malware',cls:'tag-mal'},
+  se:{label:'S/W Exploit',cls:'tag-se'},
+  soc:{label:'Social Eng.',cls:'tag-soc'},
+  dos:{label:'DoS/DDoS',cls:'tag-dos'},
+  aud:{label:'Auditing',cls:'tag-aud'},
+};
+
+let state = loadState();
+let currentTopic = 'all';
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    // if(raw) return JSON.parse(raw);
+    if(raw){
+  const parsed = JSON.parse(raw);
+
+  // Ensure all questions exist
+  ALL_Q.forEach(q => {
+    if(!(q.id in parsed)) parsed[q.id] = null;
+  });
+
+  return parsed;
+}
+  }catch(e){}
+  const s = {};
+  ALL_Q.forEach(q => s[q.id] = null);
+  return s;
+}
+
+function saveState(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+}
+
+function getFiltered(){
+  if(currentTopic==='all') return [...ALL_Q];
+  if(currentTopic==='unanswered') return ALL_Q.filter(q => state[q.id]===null);
+  if(currentTopic==='wrong') return ALL_Q.filter(q => state[q.id]!==null && state[q.id]!==q.ans);
+  return ALL_Q.filter(q => q.topic===currentTopic);
+}
+
+function render(){
+  const filtered = getFiltered();
+  const container = document.getElementById('quiz-container');
+
+  if(filtered.length===0){
+    container.innerHTML = '<div class="empty">No questions match this filter.</div>';
+    updateStats();
+    return;
+  }
+
+  let html = '';
+  filtered.forEach((q,i)=>{
+    const s = state[q.id];
+    const m = TOPIC_META[q.topic];
+    let trueClass='btn-tf btn-true', falseClass='btn-tf btn-false';
+    let fbHtml='';
+    if(s!==null){
+      const correct = s===q.ans;
+      if(s===true){ trueClass += correct?' correct':' wrong'; if(!correct) falseClass+=' missed'; }
+      if(s===false){ falseClass += correct?' correct':' wrong'; if(!correct) trueClass+=' missed'; }
+      const fbCls = correct?'feedback fb-correct show':'feedback fb-wrong show';
+      if(!correct){
+        fbHtml = `<div class="${fbCls}"><strong>✗ Wrong.</strong> The statement is <strong>${q.ans?'TRUE':'FALSE'}.</strong> — ${q.reason}</div>`;
+      } else {
+        fbHtml = `<div class="${fbCls}"><strong>✓ Correct!</strong> The statement is ${q.ans?'TRUE':'FALSE'}.</div>`;
+      }
+    }
+    html += `<div class="qcard${s!==null?' answered':''}" id="qcard-${q.id}">
+      <div class="q-meta">
+        <span class="q-num">Q${i+1}/${filtered.length}</span>
+        <span class="tag ${m.cls}">${m.label}</span>
+      </div>
+      <p class="q-text">${q.text}</p>
+      <div class="btn-row">
+        <button class="${trueClass}" onclick="answer(${q.id},true)"${s!==null?' disabled':''}>✓ TRUE</button>
+        <button class="${falseClass}" onclick="answer(${q.id},false)"${s!==null?' disabled':''}>✗ FALSE</button>
+      </div>
+      ${fbHtml}
+    </div>`;
+  });
+  container.innerHTML = html;
+  updateStats();
+}
+
+function answer(id, val){
+  state[id] = val;
+  saveState();
+  render();
+  setTimeout(()=>{
+    const el = document.getElementById('qcard-'+id);
+    if(el) el.scrollIntoView({behavior:'smooth',block:'nearest'});
+  },80);
+}
+
+function updateStats(){
+  const answered = ALL_Q.filter(q => state[q.id]!==null);
+  const correct = answered.filter(q => state[q.id]===q.ans);
+  const pctAnswered = Math.round((answered.length/ALL_Q.length)*100);
+  const pctCorrect = answered.length>0 ? Math.round((correct.length/answered.length)*100) : 0;
+
+  document.getElementById('s-total').textContent = answered.length;
+  document.getElementById('s-correct').textContent = correct.length;
+  document.getElementById('s-wrong').textContent = answered.length - correct.length;
+  document.getElementById('s-pct').textContent = pctCorrect+'%';
+  document.getElementById('prog').style.width = pctAnswered+'%';
+  document.getElementById('prog-label').textContent = `${answered.length} / ${ALL_Q.length} completed`;
+  document.getElementById('prog-pct').textContent = pctAnswered+'%';
+
+  const cel = document.getElementById('celebration');
+  if(answered.length===ALL_Q.length){
+    cel.classList.add('show');
+    document.getElementById('cel-score').textContent = pctCorrect+'% — '+correct.length+'/'+ALL_Q.length;
+    let msg = pctCorrect>=90?'Shaukat hai! Exam mein ace karogay 🔥':pctCorrect>=70?'Acha hua! Thodi aur practice karo.':'Review karo — wrong filter use karo aur repeat karo.';
+    document.getElementById('cel-msg').textContent = msg;
+  } else {
+    cel.classList.remove('show');
+  }
+}
+
+function filterTopic(t, el){
+  currentTopic = t;
+  document.querySelectorAll('.f-btn').forEach(b=>b.classList.remove('active'));
+  if(el) el.classList.add('active');
+  render();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function resetAll(){
+  const confirmReset = confirm('Sab answers clear ho jayenge. Sure?');
+  if(!confirmReset) return;
+
+  // 1. Clear localStorage completely
+  localStorage.removeItem(STORAGE_KEY);
+
+  // 2. Reinitialize fresh state
+  state = {};
+  ALL_Q.forEach(q => state[q.id] = null);
+
+  // 3. Reset filter to ALL
+  currentTopic = 'all';
+
+  // 4. Re-render UI
+  render();
+
+  // 5. Scroll to top (clean UX)
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+render();
+</script>
+</body>
+</html>
